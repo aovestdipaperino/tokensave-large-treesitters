@@ -38,7 +38,7 @@ static bool start_with_word( TSLexer *lexer, char *words[], int number_of_words)
         lexer->advance(lexer, true);
     }
 
-    if(number_of_words > MAX_KEYWORDS) return false;
+    if(number_of_words < 0 || number_of_words > MAX_KEYWORDS) return false;
     char *keyword_pointer[MAX_KEYWORDS];
     bool continue_check[MAX_KEYWORDS];
     for(int i=0; i<number_of_words; ++i) {
@@ -68,20 +68,23 @@ static bool start_with_word( TSLexer *lexer, char *words[], int number_of_words)
         }
 
         // If the head of the line matches any of specified keywords, return true;
-        char c = lexer->lookahead;
         for(int i=0; i<number_of_words; ++i) {
-            if(*(keyword_pointer[i]) == 0 && continue_check[i]) {
+            if(continue_check[i] && *(keyword_pointer[i]) == 0) {
                 return true;
             }
         }
 
         // matching keywords
+        int32_t c = lexer->lookahead;
         for(int i=0; i<number_of_words; ++i) {
-            char k = *(keyword_pointer[i]);
-            if(continue_check[i]) {
-                continue_check[i] = c == towupper(k) || c == towlower(k);
+            if(!continue_check[i]) {
+                continue;
             }
-            (keyword_pointer[i])++;
+            unsigned char k = (unsigned char)*(keyword_pointer[i]);
+            continue_check[i] = c == (int32_t)towupper(k) || c == (int32_t)towlower(k);
+            if(continue_check[i]) {
+                (keyword_pointer[i])++;
+            }
         }
 
         // next character
